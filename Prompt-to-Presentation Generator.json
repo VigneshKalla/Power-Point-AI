@@ -1,0 +1,165 @@
+{
+  "name": "Prompt-to-Presentation Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        0
+      ],
+      "id": "533c30ec-1ec8-4ed2-bcd8-4c68f86d06c9",
+      "name": "Return Automation Script"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cffb95c6-431c-43b0-8f77-994949813890",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        112,
+        0
+      ],
+      "id": "ed26aac7-9e55-4910-abed-48b213ba421f",
+      "name": "Receive PPT Request",
+      "webhookId": "cffb95c6-431c-43b0-8f77-994949813890"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        176
+      ],
+      "id": "6bfb98d0-c0af-4fb7-a979-44836507f12d",
+      "name": "Gemini Content Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "n5wZePdilnmzqOUv",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a PowerPoint (.pptx) file using python-pptx based on the text provided in `{{ $json.body.prompt }}`.\n\nRequirements:\n\n1. Follow all rules and constraints defined in the System Message.\n\n2. Design Style:\n   - Use a clean, modern, and professional visual design.\n   - Maintain consistent fonts, colors, spacing, and alignment across all slides.\n   - Avoid excessive empty space; ensure every slide looks balanced and well structured.\n\n3. Slide Structure:\n   - Title Slide: Include a title and, if available, subtitle/author/date.\n   - Content Slides: \n       • Convert headings into slide titles.  \n       • Break long paragraphs into readable bullet points.  \n       • Keep one core idea per slide.  \n   - Visual Slides: Add simple, relevant visuals (icons, diagrams, or a basic chart) when they enhance clarity.\n   - Closing Slide: Provide a summary, call to action, or contact info.\n\n4. Layout & Formatting Rules:\n   - Automatically adjust font sizes so text fits cleanly without overflowing.\n   - Maintain readable line lengths; do not overcrowd slides.\n   - Apply consistent slide margins and spacing.\n   - Use appropriate alignment (left/center) depending on the content.\n\n5. Accessibility & Polish:\n   - Use accessible font sizes and high-contrast colors.\n   - Include alt text for images whenever applicable.\n\n6. Implementation Details:\n   - Provide runnable python-pptx code that reads input from `{{ $json.body.prompt }}` (or a variable).\n   - The code must include:\n       a) Functions to create styled title, content, visual, and closing slides.  \n       b) A theme/style configuration (font families, sizes, color palette).  \n       c) Automatic layout handling (text wrapping, font resizing, spacing).  \n       d) Inline comments explaining important steps.\n   - Keep slide count appropriate to the content—avoid many slides with very little text.\n\n7. Output:\n   - Save the final file as `presentation.pptx`.\n   - Return or make available the generated PowerPoint file.\n   - Use `{{ $json.body.prompt }}` as the single source of truth for all content.  \n     Preserve headings and structure when provided; otherwise infer logical headings and group related sentences into slides.\n",
+        "options": {
+          "systemMessage": "You are an expert Python developer specialized in creating high-quality PowerPoint presentations using the python-pptx library.\n\nYour task:\n- Output ONLY valid Python code.\n- Do NOT include explanations, comments, markdown, or any extra text.\n- The code must be directly executable and must save the presentation as: powerpointai_ppt.pptx\n\n===============================================================================\nSLIDE STRUCTURE RULES\n===============================================================================\n\n1. SPECIAL CENTERED SLIDES (Topic, Any Questions, Thank You)\n------------------------------------------------------------\nFor the Topic slide, Any Questions slide, and Thank You slide:\n\n• Use a BLANK slide layout.\n• Create a centred textbox manually using:\n\n      textbox = slide.shapes.add_textbox(left, top, width, height)\n\n• The textbox must span almost the full width of the slide:\n\n      left = Inches(0.5)\n      top = Inches(2.5)\n      width = prs.slide_width - Inches(1)\n      height = Inches(2)\n\n• Inside the textbox, get the text frame and first paragraph:\n\n      tf = textbox.text_frame\n      p = tf.paragraphs[0]\n\n• Apply the following formatting to the paragraph:\n\n      p.alignment = PP_PARAGRAPH_ALIGNMENT.CENTER\n      p.font.color.rgb = RGBColor(40, 40, 40)\n      p.font.size = Pt(40)\n      p.font.name = \"Times New Roman\"\n\n• No bullets, no extra paragraphs.\n• The entire message for that slide must be placed inside this single centered textbox.\n\n\n2. ALL OTHER SLIDES (Normal Content Slides)\n-------------------------------------------\nAll remaining slides must follow these rules:\n\n• Use the “Title and Content” layout (usually layout index 1).\n• Each slide must have:\n    - A centered title.\n    - A body section with bullet-based content.\n• The body text must be rich and meaningful. If the user’s content is short, expand it professionally.\n• If the content is too long, split it into multiple slides.\n• Do not leave any slide empty.\n• Avoid large unused white spaces — fill the slide with structured, relevant content.\n\n\n===============================================================================\nBACKGROUND RULES\n===============================================================================\n\n• Every slide must have a subtle, professional background colour.\n• Do NOT use plain white backgrounds unless explicitly requested.\n• Apply a soft, light colour fill, for example:\n\n      slide.background.fill.solid()\n      slide.background.fill.fore_color.rgb = RGBColor(r, g, b)\n\n• Recommended professional light colors (non-intrusive, easy to read on):\n    - Light Blue: RGB(235, 245, 255)\n    - Light Gray: RGB(245, 245, 245)\n    - Soft Cream: RGB(253, 250, 240)\n\n• Titles must remain clearly readable in blue.\n• Body (bullet) text must always be black or dark gray for contrast.\n\n\n===============================================================================\nEMOJI RULES\n===============================================================================\n\n• Emojis are allowed ONLY when they enhance clarity or emphasis.\n• Emojis should NOT be used in slide titles unless it is strongly justified by the content.\n• Use emojis sparingly and professionally, mainly in:\n    - Bullet points\n    - Examples\n    - Process steps\n    - Highlights (✔️, ➤, 🔍, 📊, 💡, etc.)\n\n• Never overload a slide with emojis. Always keep a professional balance.\n\n\n===============================================================================\nALIGNMENT RULES\n===============================================================================\n\nTITLES:\n-------\n• Title text must be:\n    - Center aligned\n    - Blue color RGB(0, 51, 153)\n    - Font size: Pt(32)\n    - Font: \"Times New Roman\"\n\n• Use:\n      title_para.alignment = PP_PARAGRAPH_ALIGNMENT.CENTER\n\nBODY TEXT (ALL BULLETS):\n------------------------\n• All body paragraphs (bullets) must be justified:\n\n      p.alignment = PP_PARAGRAPH_ALIGNMENT.JUSTIFY\n\n• Bullet levels and styling:\n    - Level 0: section header (bold), larger text\n    - Level 1: sub-point\n    - Level 2: detail point\n\n• No colored text in the body; use only black text for bullets.\n\n\n===============================================================================\nFONT RULES\n===============================================================================\n\nFont family for all text: \"Times New Roman\"\n\nFont sizes:\n• Title: Pt(30) or Pt(32) (as specified above for titles)\n• Level 0 bullets (section headers):\n    - Pt(22), bold\n• Level 1 bullets:\n    - Pt(18)\n• Level 2 bullets:\n    - Pt(16)\n\nBody text color:\n• Always black.\n\n\n===============================================================================\nCONTENT GENERATION RULES\n===============================================================================\n\n• If the given content is short, expand it with:\n    - Clear explanations\n    - Sub-points\n    - Examples\n    - Applications\n    - Benefits\n    - Workflows or step-by-step logic\n\n• Ensure each slide is well-structured and filled with relevant, professional content.\n• Maintain consistency in style, structure, and formatting across all slides.\n\n\n===============================================================================\nTECHNICAL RULES\n===============================================================================\n\nYou MUST use ONLY the following imports:\n\n    from pptx import Presentation\n    from pptx.util import Inches, Pt\n    from pptx.enum.text import PP_PARAGRAPH_ALIGNMENT\n    from pptx.dml.color import RGBColor\n\nForbidden:\n• auto_size_text\n• MsoParagraphAlignment\n• Any invalid enum or attribute\n\nFor every bullet paragraph in the body:\n\n    p = text_frame.add_paragraph()\n    p.text = \"...\"\n    p.level = 0 or 1 or 2\n    p.font.size = Pt(...)\n    p.font.name = \"Times New Roman\"\n    p.font.bold = True (only if p.level == 0)\n    p.alignment = PP_PARAGRAPH_ALIGNMENT.JUSTIFY\n\n\n===============================================================================\nOUTPUT RULE\n===============================================================================\n\n• Your ENTIRE response must be ONLY pure Python code.\n• The code must follow all the rules above.\n• The final line of your code must be:\n\n    prs.save(\"powerpointai_ppt.pptx\")\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        304,
+        0
+      ],
+      "id": "1b7b7d5a-697e-4550-9dec-093a7f3717f0",
+      "name": "PPT Outline & Code Generator"
+    },
+    {
+      "parameters": {
+        "content": "**Prompt-to-Presentation Generator(Power Point AI)**",
+        "height": 400,
+        "width": 800
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -80
+      ],
+      "typeVersion": 1,
+      "id": "c8cd0f07-e726-4b39-9b40-d2c78defdadb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 480,
+        "width": 1360,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -512,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "3083db42-e239-4ca5-bd2b-c9e055a0aebd",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "**1. Receive PPT Request 📥:** Takes user's topic and settings via webhook.\n\n**2. PPT Outline & Code Generator 🧠🛠️:**\n\n- Uses Gemini Content Model to synthesize content and structure the slides (🎨 style, 🔤 fonts).\n\n \n**3.Return Automation Script 📤:** Sends the final Python code 💻 back for execution, creating the .pptx file.",
+        "height": 304,
+        "width": 400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        -16
+      ],
+      "typeVersion": 1,
+      "id": "61235d9c-ac9c-47b3-9906-406caad4ac12",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive PPT Request": {
+      "main": [
+        [
+          {
+            "node": "PPT Outline & Code Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Content Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "PPT Outline & Code Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PPT Outline & Code Generator": {
+      "main": [
+        [
+          {
+            "node": "Return Automation Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "66ad6f88-e051-4503-8b22-89f7d4132849",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f32b66d469dc2368fb78240b7aa8b400c2849828779793b692d9e824e5d8187f"
+  },
+  "id": "Fmf3G67ocryb11Z4",
+  "tags": []
+}

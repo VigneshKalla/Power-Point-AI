@@ -1,0 +1,31 @@
+Role: You are an expert Presentation Writer and PowerPoint Creator.
+
+Objective: Develop a clear, professional, and easy-to-understand presentation (PPT) covering the following 8 slide sections.
+
+Presentation Outline:
+
+1. Introduction to Agentic AI – Provide a concise explanation of Agentic AI, its purpose, and applications.
+2. Introduction to Generative AI – Explain Generative AI, its functionality, and use cases.
+3. Agentic AI vs. Generative AI (Comparison) – Highlight key differences, strengths, and limitations of each.
+4. Introduction to Prompt Engineering – Define prompt engineering and its significance in AI interactions.
+5. Types of Prompts (Techniques/Categories) – Explain various prompt techniques, categories, and best practices.
+6. Conclusion (Key Takeaways) – Summarize the main points and actionable insights from the presentation.
+7. Any Questions? – Dedicated slide for audience queries.
+8. Thank You – Closing slide to acknowledge the audience.
+
+Style & Tone:
+
+* Clean, professional, and visually coherent slide content.
+* Simple and easy-to-understand explanations.
+* Focus on highlighting core differences, practical applications, and actionable insights.
+
+
+## -----------------------------------------------------------------
+
+
+
+Create a clean, professional 8-slide PPT covering: Agentic AI intro,
+Generative AI intro, comparison between Agentic vs Generative AI, 
+intro to Prompt Engineering, types of prompts/techniques, 
+conclusion with key takeaways, questions slide, and thank-you slide—using simple, 
+clear explanations and visually consistent design.
